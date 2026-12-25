@@ -1,0 +1,382 @@
+﻿项目编号,项目名称,英文名称,机构名称,项目难度,技术领域标签,编程语言标签,支持语言,项目方向,开发周期,项目简述,项目产出要求,技术要求,项目备注,仓库地址,详情接口
+269840050,Asterinas 可靠 OverlayFS 支持,,星绽OS,进阶,os/x86,Rust,1,,3,"Asterinas 是一个使用 Rust 编写、兼容 Linux ABI 的通用操作系统内核。其内核采用 Framekernel 架构：安全内核功能位于
+`kernel/`
+，其中禁止使用
+`unsafe`
+Rust；底层不安全能力集中在 OSTD 中。
+OverlayFS 是 Linux 容器栈中常用的联合文件系统。它将一个或多个只读 lower layer 与可写 upper layer 合并为统一视图，并通过 copy-up、whiteout 和 opaque directory 等机制呈现文件的创建、修改与删除。可靠的 OverlayFS 对容器镜像分层和容器可写层具有重要意义。
+Asterinas 已有 OverlayFS 原型，支持基本挂载、多 lower layer、目录合并、copy-up、whiteout、opaque directory 和部分扩展属性操作；仓库也已具备 xfstests 运行框架。但现有 OverlayFS 仍存在
+`rename`
+未实现、并发操作可能竞态、whiteout 与 workdir 行为尚未完全对齐 Linux、同步与异常路径不完整、回归测试覆盖不足等问题，尚不能作为可靠的容器可写层使用。
+本项目要求参赛者以 Linux 用户可见语义为基准，完善 Asterinas OverlayFS 的核心功能和可靠性，并建立可重复运行的 OverlayFS xfstests 测试配置。最终成果还需完成一次容器场景兼容性验收；该项不要求参赛者开发或维护容器运行时。","1. 内核实现：可合入 Asterinas 的 OverlayFS 功能与可靠性改进，必选范围内不得遗留已知 panic、死锁或数据错误。
+2. 测试基础设施：OverlayFS 专用 xfstests 配置、用例列表、运行脚本和必要的测试镜像生成逻辑。
+3. 容器兼容性验证：在社区协助下，使用成果内核通过 Kata 或 CoCo 常规模式的 OverlayFS 基本文件操作验收，并保留可核验日志。
+4. 技术文档：说明实现设计、锁与状态不变量、与 Linux 的语义差异、未支持特性、测试方法和已知限制。
+5. 社区交付：代码遵循 Asterinas 贡献规范，通过与改动相关的格式化、编译、lint 和测试检查，并以便于评审的增量 Pull Request 提交。
+6. 验收以可复现结果为准。仅提供演示视频、一次性运行结果，或仅增加测试而未解决核心 OverlayFS 缺陷，均不视为完成项目。","[None, {'title': '1. 熟悉 Rust，理解所有权、trait、泛型、错误处理和常用并发原语。', 'children': []}, {'title': '2. 理解 inode、dentry、mount、page cache、xattr、hard link、rename、fsync 等 VFS/文件系统概念。', 'children': []}, {'title': '3. 能够阅读 Linux OverlayFS 文档或源码，并通过实验确认用户可见语义和错误码。', 'children': []}, {'title': '4. 具备 C 或 Shell 测试开发能力，能够定位 xfstests 失败原因。', 'children': []}, {'title': '5. 愿意通过小步提交、基准数据和代码评审持续与社区协作。', 'children': []}, {'title': '6. 有 Linux 内核、文件系统、容器运行时或操作系统课程项目经验者优先，但不要求已有 Asterinas 开发经验。', 'children': []}]",,https://github.com/asterinas/asterinas,https://summer.ospp.ac.cn/api/getProDetail
+261450008,面向复杂问答的结构感知 GraphRAG 引擎,,Apache GeaFlow（孵化中）,进阶,datas/AI;datas/Graph Database;datas/LLM;web/GraphQL;datas/Vector Database;datas/Deep Learning;datas/Natural Language Processing (NLP);datas/Non-relational Database;datas/Data Science;datas/Machine Learning,Java;Python,1,,3,"随着大语言模型在知识问答、智能搜索和企业知识助手等场景中的广泛应用，检索增强生成（Retrieval-Augmented Generation，RAG）已成为降低模型幻觉、引入外部知识和提供来源引用的重要技术。现有 RAG 系统通常依赖向量相似度或关键词匹配召回文本片段，适合处理局部语义匹配问题，但在面对跨实体、多跳关系和证据分散的复杂问题时，容易遗漏关键中间实体，或者召回大量语义相似但无法共同支撑答案的文本。
+GraphRAG 将实体、关系和原始文档组织成图结构，并通过图上的关联关系补充传统文本检索。GeaFlow 已具备图数据建模、图存储、图查询和图计算能力，
+geaflow-ai
+模块也已包含图实体、Embedding 索引、子图搜索和语义化等基础能力，为实现结构感知的 GraphRAG 检索提供了良好基础。但目前仍缺少面向复杂问答的统一数据映射、受预算约束的多路召回、图扩展、证据组织、路径追踪及标准化评测能力。
+本项目拟在 GeaFlow 上设计并实现一个可解释、可配置、可复现的结构感知 GraphRAG 检索引擎。项目首先建立原始文档、文本块、实体、图节点和图边之间的统一映射，使检索结果能够回溯至原始证据；随后实现向量检索、BM25 检索和实体锚点识别，并以锚点为起点进行受预算约束的 1～2 Hop 图扩展；对多路召回产生的文本和子图候选进行合并去重、预算控制和可插拔重排序，最终输出包含证据正文、图路径、来源引用和分阶段得分的结构化结果。
+引擎需要支持 Vector-only、Graph-only 和 Hybrid 三种检索模式。其中 Vector-only 作为传统 RAG 基线，Graph-only 用于验证图结构本身的检索能力，Hybrid 模式综合文本相关性与图结构信息。所有模式应尽可能复用统一的数据模型、预算配置和结果协议，保证实验结果可比较。
+项目还将建立固定版本的 Benchmark，至少接入 HotpotQA 和 2WikiMultiHopQA 两个公开多跳问答数据集，完成数据导入、索引构建、检索、证据组织、回答和评测的端到端流程。评测需要比较 Vector-only、等预算 Vector Overfetch、Graph-only 和 Hybrid GraphRAG，并报告 Evidence Recall@K、答案 EM/F1、路径命中率、检索延迟和上下文 Token 成本。对于图检索产生的每个命中，系统应能够输出完整的
+query -> seed -> edge/path -> evidence -> source
+追踪链路。
+项目最终形成一套面向复杂问答的 GraphRAG 检索能力，为 GeaFlow 在知识问答、智能搜索和大模型知识增强等场景中的应用提供可复用的基础组件。","1.  建立文档、文本块、实体和图节点统一模型。
+2. 实现两个固定数据集的可复现导入流程。
+3. 实现向量检索与 BM25 文本检索能力。
+4. 实现实体锚点和受限 1～2 Hop 图扩展。
+5. 支持 Vector、Graph 和 Hybrid 三种模式。
+6. 实现候选合并、去重和检索预算控制。
+7. 提供可插拔的候选证据 Rerank 接口。
+8. 输出 Evidence、图路径和原始来源引用。
+9. 提供稳定、可配置的 Java 检索 API。
+10. 建立多跳问答固定 Benchmark。
+11. 对比 Vector、Overfetch 和 GraphRAG。
+12. 报告召回、答案、路径、延迟和 Token 指标。
+13. 提供关键模块的单元测试和集成测试。
+14. 提供英文文档、示例程序和实验报告。
+15. 可选提供 GraphRAG 检索 MCP 工具。","[None, {'title': '1. 熟悉 Java，掌握集合、泛型、接口设计和 Maven。\n2. 了解 Python，能够编写数据处理和评测脚本。\n3. 理解图的节点、边、路径及 BFS 等基本算法。\n4. 了解向量检索、BM25、Embedding 和 Rerank。\n5. 理解 RAG、上下文构造和大语言模型基本流程。\n6. 能够阅读并扩展 GeaFlow 现有 Java 模块。\n7. 能设计稳定的数据模型和可扩展检索接口。\n8. 能使用 JUnit 或 TestNG 编写自动化测试。\n9. 能设计公平、可复现的对照及消融实验。\n10. 能使用 Git 进行协作并遵守项目代码规范。\n11. 不得硬编码模型密钥、内部地址或个人凭据。\n12. 新增第三方依赖必须完成许可证兼容性检查。\n13. 核心流程不得依赖不可复现的在线实时数据。\n14. 关键配置、错误和预算截断应有明确日志。\n15. 需提供英文 README、API 说明和运行示例。', 'children': []}]","1. 必做范围限定为受预算约束的 1～2 Hop 图扩展，不实现无限深度搜索。
+2. 不要求自动构建通用本体，不把开放域知识图谱自动构建作为项目目标。
+3. 不要求实现自主规划的多轮 Agent 搜索，检索流程应保持可配置和可复现。
+4. 回答生成不是项目唯一目标，证据召回质量、路径解释和实验可复现性是核心验收内容。
+5. MCP 接入、检索过程可视化和额外数据集支持属于加分项，不影响核心功能验收。
+6. 数据集、模型和依赖必须满足许可证要求，不得在仓库中提交模型密钥或受限数据。
+7. 实验应固定数据版本、数据划分、随机种子和主要检索参数。
+8. 性能提升属于预期目标；若未达到预期，需提交完整消融实验和失败原因分析，不得通过调整测试集规避问题。",https://github.com/apache/geaflow,https://summer.ospp.ac.cn/api/getProDetail
+2659a0104,为 Lookout 实现 RISC-V 上游提交监测与版本收录分析,Add RISC-V Upstream Commit Monitoring and Version Inclusion Analysis to Lookout,openRuyi,进阶/Advanced,dev/Git;os/Linux;os/RISC-V;os/LLVM;os/QEMU;dev/CI;dev/pytest,Python;Typescript;Shell,0,,3,openRuyi 是面向 RISC-V 的滚动更新 Linux 发行版，持续跟进上游软件的架构支持、缺陷修复和性能优化。随着基础软件、语言运行时、开发工具及应用软件不断演进，维护者需要从分散的上游变化中发现与 RISC-V 相关的提交，并确认这些变化是否已经进入当前采用的软件版本。Lookout 已具备软件包版本、构建状态和维护证据的跟踪能力，但仍缺少面向架构相关提交的持续发现与版本收录分析。本项目拟为 Lookout 增加上游提交 monitor，通过可配置的关键词、正则表达式和变更路径监测 RISC-V 相关变化，将软件包及其当前源码版本与上游仓库、分支或发布标签关联，并结合提交可达性、补丁等价性和回移关联分析收录情况，保留判定依据、撤销线索及无法确认的原因。结果将集成到 Lookout 的软件包页面和 API，帮助维护者查看已收录、尚未发现收录证据及需要人工确认的变化，并结合现有版本信息比较候选升级版本的收录差异，为版本演进、升级评估和下游差异维护提供参考。项目最终交付可扩展、可增量运行且结果可追溯的监测能力，降低人工检索上游提交和核对版本状态的成本。,"1. 实现支持关键词与路径规则的上游提交 monitor
+2. 建立当前源码版本到 Git 身份映射
+3. 实现提交收录与基本回移证据分析
+4. 展示命中证据、撤销线索及无法判定原因
+5. 完成代表性上游的接入与验证
+6. 完成页面筛选与 API 集成
+7. 提交增量采集与故障恢复测试
+8. 提交可复现样本及部署开发文档","[{'title': '', 'children': []}, {'title': '1. 熟悉 Python 与自动化测试', 'children': []}, {'title': '2. 理解 Git 提交图和分支标签', 'children': []}, {'title': '3. 了解 cherry-pick 与补丁回移', 'children': []}, {'title': '4. 了解 HTTP API、缓存与限流', 'children': []}, {'title': '5. 能使用 SQLite 与结构化数据模型', 'children': []}, {'title': '6. 能阅读 TypeScript 和 Astro 代码', 'children': []}, {'title': '7. 了解 Linux、RPM SPEC 与 RISC-V', 'children': []}]","首期选择具有代表性的上游软件开展验证，具体项目与接入范围在项目初期确定。规则应支持按软件包配置，避免绑定少数项目或固定关键词；采集应具备增量更新、去重、断点恢复及异常重试能力。
+“当前版本”以 Lookout 跟踪的源码身份为准，复用 Source0 信息、经审阅的映射，以及已有的下游源码树或发布记录。区分原提交收录、等价补丁、回移待确认、未发现收录证据和无法判定，并仅针对目标历史中的撤销记录提示风险。源码收录不等于功能已启用或性能已提升，证据不足时应保留未知状态。
+沿用 Lookout 的 monitor、调度、快照和展示机制，页面/API 仅读取已保存结果，展示命中理由、版本身份和判定依据；目标或规则变化时重新评估，采集失败保留带时间的旧证据并标明失败。版本演进辅助以现有版本选择策略为基础，重点呈现当前版本与候选版本的收录差异，供维护者评估升级、回移或下游补丁清理，不自动执行这些操作。",https://github.com/openRuyi-Project/lookout,https://summer.ospp.ac.cn/api/getProDetail
+260240023,为 Excelize 添加获取形状支持,Add get shapes support for Excelize,Excelize,进阶/Advanced,datas/Power BI,Go,0,,3,目前 Excelize 开源电子表格文档基础库已经支持添加 187 种 Excel 原生形状（Shape），本课题的目标是在此基础上，添加 GetShapes 函数实现对读取形状的支持，可根据给定的工作表名称和单元格坐标获取执行形状列表，形状列表包含形状名称和图形属性信息。,"1. 使 Excelize 开源基础库支持通过 GetShapes 函数获取形状列表
+2. 在 shape.go 源代码文件中进行实现
+3. 具有完备的文档和单元测试，在 shape_test.go 源代码文件中编写测试，增量行测试覆盖度达到 100%
+4. 高质量的代码实现，具有良好的性能表现","[{'title': '', 'children': []}, {'title': '1. 熟悉 Excel 软件的使用和基本概念', 'children': []}, {'title': '2. 熟悉 Excelize 基础库的开源代码', 'children': []}, {'title': '3. 具备良好的英文国际技术文档阅读能力', 'children': []}, {'title': '4. 具备一定的计算机基础，熟悉 Go 语言', 'children': []}]","参考 issue: https://github.com/xuri/excelize/issues/436
+参考资料 ISO/IEC 29500 国际标准文档",https://github.com/xuri/excelize.git,https://summer.ospp.ac.cn/api/getProDetail
+262d70089,异构计算仿真系统（支持 OpenRuyi 与 CXL Type-2 GPU）,Heterogeneous Computing Simulation System (Supporting OpenRuyi and a CXL Type-2 GPU),格维开源社区,进阶/Advanced,os/Linux;os/QEMU;chip/Chip Design/Verification,C++;Python;Assembly,0,,4,"## 相关背景
+CPU 与 GPU 内存相互独立，数据交换需经 PCIe，频繁共享时开销较大。CXL 基于 PCIe，提供 CXL.io、CXL.cache 和 CXL.mem。
+CXL Type-2 GPU 同时支持 CXL.cache 与 CXL.mem，既能一致性缓存主机内存，也能将本地显存暴露给主机直接访问。这样可减少数据拷贝与同步，实现 CPU/GPU 内存共享。
+## 已有工作
+cosim-gpu 已有基于 QEMU、vfio-user 和 gem5 MI300X 的 GPU 协同仿真环境。
+现有环境使用 x86-64 Ubuntu Guest 作为主机环境，可以运行部分 ROCm/HIP 用例。
+openRuyi 已在 RISC-V 平台完成 ROCm 全栈移植适配。
+公开测试使用 ROCm 7.1.1 和 AMD Radeon RX 7900 XTX，并已加入对 RDNA4 系列 GPU 的支持。
+QEMU 已有 CXL Bridge、Root Port、固定内存窗口和 Type-3 设备等支持。
+QEMU 社区也在补充 RISC-V virt 机器的 CXL 支持。
+Linux 已有 CXL 驱动基础设施，可以发现和管理 CXL 设备。
+gem5 已有 GPU 缓存、内存系统和 MI300X GPU 模型。
+相关模拟器项目也提供了 CXL.cache 和 Type-2 加速器的建模参考。
+## 存在的不足
+cosim-gpu 尚未模块化整理，未在 RV64 openRuyi 上进行实验。
+gem5 MI300X GPU 暂无 CXL 能力。
+缺少用于验证和评测 CXL GPU 数据交互基准测试集。
+## 最终项目目标
+最终目标是交付一套可重复构建、可运行和可测试的 CXL Type-2 GPU 仿真系统。
+结项验收按照“项目产出要求”中的三类成果执行，每项测试都应保存运行日志和结果。","1.基础运行环境:1.1 构建 cosim-gpu 运行环境；1.2 支持 OpenRuyi 作为主机环境；1.3. 基于 1.1 和 1.2 运行 ROCm 示例
+2. CXL Type-2 GPU 仿真:2.1. 在 cosim-gpu 中的 GPU 设备加入 CXL 支持（含硬件资源与协议）；2.2. 将 2.1 构建的 GPU 设备交付给 1.2 主机环境，成功识别设备，基础功能测试正常
+3. Standard test suite:3.1 针对 CXL GPU 设计并构建测试集","[{'title': '', 'children': []}, {'title': '1. 熟悉 C/C++ 和 Linux 系统开发', 'children': []}, {'title': '2. 了解 QEMU 设备模型、QEMU PCIe 仿真、CXL 设备仿真', 'children': []}, {'title': '3. 了解 gem5 内存系统或 GPU 模型基本原理', 'children': []}, {'title': '4. 了解 GPU 硬件、体系结构基本原理', 'children': []}, {'title': '5. 了解 Linux 内核模块和设备驱动开发', 'children': []}, {'title': '6. 具备 Python、Shell、Git 和开源协作基础', 'children': []}]",,https://github.com/zevorn/cosim-gpu,https://summer.ospp.ac.cn/api/getProDetail
+262dc0037,为 Libra 版本管理工具增加 AI Memory 功能,,Libra,进阶,datas/AI;dev/Git,Rust,1,,3,"Libra
+（
+github.com/libra-tools/libra
+）致力于构建
+AI Agent 原生的版本控制与协同追溯系统
+。在传统的 AI 辅助编程与自动化 Agent 工作流中，Agent 的“上下文/记忆”通常散落于临时 Session 中，难以持久化，更无法与代码仓库的版本演进（Commit / Checkpoint / Revert）进行严格的时间与状态对齐。
+根据项目规划文档
+docs/development/tracing/memory.md
+，Libra Memory 模块定位为
+具备事件溯源（Event-Sourcing）与版本联动能力的 Agent 记忆层
+。","1. 完成 docs/development/tracing/memory.md 设计文档，包括 Benchmark 方案；
+2. 根据 docs/development/tracing/memory.md 的文档完成功能和测试；
+3. 完成 Benchmark 的测试，并且发布 Memory Benchmark 文章；","[None, {'title': '1. 代码质量： 通过 cargo clippy 与 cargo fmt 静态检查，符合 Libra 项目的 Rust 代码规范；', 'children': []}, {'title': '2. 测试覆盖率： 核心逻辑单元测试覆盖率需达到 100% ；', 'children': []}, {'title': '3. 架构合规： 完全遵循 docs/development/tracing/memory.md 设计原则；', 'children': []}, {'title': '4. 文档与 CI： 提供清晰的模块 README、API 接口文档，并在 GitHub Actions 中通过所有 CI 构建；', 'children': []}]",,https://github.com/libra-tools/libra,https://summer.ospp.ac.cn/api/getProDetail
+26d8e0078,基于容器隔离的 Agent Skill 自动化评测平台,Automated Evaluation Platform for Agent Skills with Container Isolation,讯飞开源,进阶/Advanced,datas/AI;cloudnative/Kubernetes;cloudnative/Cloud Native;dev/DevOps,Java;Typescript;Python,0,,4,"相关背景：SkillHub 是面向企业的开源 Agent Skill 管理与分发平台，支持 Skill 包发布、版本管理、权限控制和私有化部署。Skill 被 Agent 执行时可能访问文件、运行脚本和调用工具，仅检查 Skill 文件结构无法判断其真实执行效果。因此，需要在 SkillHub 中建设一套可复现、可控的 Skill 评测执行平台。
+已有的工作：SkillHub 已具备 Skill 包管理、版本管理、Namespace、RBAC、审计日志、对象存储以及 Docker/Kubernetes 部署基础，并提供通用的服务端和前端开发框架。这些能力可用于管理评测任务权限、输入文件和结果产物，但评测任务、数据集、执行器和报告链路需要在本项目中实现。
+存在的不足：SkillHub 尚未形成可复用、可控的本地评测执行闭环，缺少统一的评测任务模型、评测集规范、Runner 和任务级隔离环境。Skill 执行过程中的网络、文件、进程和资源边界尚未明确，评测集自动生成、用户数据集导入、任务超时、异常退出、临时资源清理、执行日志、Agent 轨迹和服务重启后的任务收敛机制也需要建设。
+希望改进的点：在 SkillHub 中实现评测任务、数据集和报告模型，并定义统一 Runner 协议，支持任务创建、状态查询、取消、日志读取和报告读取。评测集来源字段定义为 `USER_PROVIDED` 和 `MODEL_GENERATED`，界面分别展示为 `custom` 和 `auto`。`custom` 接收用户提供的测试集和校验规则；`auto` 在数据准备阶段调用一个真实模型生成相同 Schema 的测试集，校验通过后冻结快照。系统还需接入一种真实 Agent 运行时，在 Docker 隔离环境中加载并执行 Skill，再由规则评测器判定结果并生成报告。
+最终实现的目标：SkillHub 能够完成 Skill 评测任务的创建、排队、隔离执行、状态查询、结果存储和最小化报告展示。实际演示使用一个真实模型和一种真实 Agent 运行时完成端到端评测；自动化测试使用录制的模型响应，不依赖真实密钥，但必须经过同一任务、Runner 和报告流程。`custom` 和 `auto` 两种评测集来源均为必做能力。","1. 评测执行与安全保障:1.1. 支持 custom 导入及 auto 生成评测集；1.2. 接入真实 Agent 运行时并执行 Skill；1.3. 通过容器限制网络、文件、进程和资源访问；1.4. 采集执行日志，生成逐例结果和综合评分
+2. 任务管理与项目交付:2.1. 支持任务创建、查询、取消和状态恢复；2.2. 清理异常任务并避免重复生成报告；2.3. 完成最小化页面、一键测试及部署文档","[{'title': '', 'children': []}, {'title': '1.   掌握 Java', 'children': []}, {'title': '2. 熟悉 Spring Boot，REST API 和数据库开发', 'children': []}, {'title': '3. 了解 Docker 和 Linux 进程，React 和 TypeScript，Agent、LLM 和 Skill 执行', 'children': []}]",,https://github.com/iflytek/skillhub,https://summer.ospp.ac.cn/api/getProDetail
+266eb0010,LoongSuite Pilot 支持 RISC-V 架构,Add RISC-V Architecture Support for LoongSuite Pilot,LoongSuite,进阶/Advanced,datas/AI;dev/AIOps;dev/CI;dev/LLMOps;os/RISC-V,Typescript;JavaScript;Shell;C++,0,,3,"（1）背景介绍
+随着 RISC-V 生态在服务器、开发板与国产操作系统（如 openEuler RISC-V）上的快速落地，越来越多研发团队会在 riscv64 环境中使用 AI Coding Agent（Cursor、Claude Code、Codex、Qoder 等）进行日常开发。LoongSuite Pilot 是一个运行在开发者本机的多 Agent 轻量遥测采集平台：可自动发现本机 Agent、部署 Hook/插件、将活动数据归一化为统一 GenAI 事件 Schema，并输出到 JSONL / SLS / HTTP / OTLP Trace。若 Pilot 无法在 RISC-V 上稳定运行，相关团队将缺少统一的本机采集与可观测能力。
+（2）现有工作
+当前 Pilot 已具备较完整的采集与运维能力：
+- 支持多种主流 AI Coding Agent 的发现、部署与采集；
+- 提供安装器、服务管理、版本更新与本地 Dashboard；
+- 核心实现以 TypeScript/Node.js 为主，配套 Bash 安装与发布脚本；
+- 依赖中包含原生模块（如 `sqlite3`、`zstd-napi`），用于本地会话/Token 数据读取与压缩等能力；
+- 已在常见 x86_64 / aarch64（含 macOS arm64）环境完成日常验证与发布。
+（3）现有不足
+- 发布物、安装检测与文档默认面向 x86_64 / aarch64，缺少面向 riscv64 的明确支持声明与验证矩阵；
+- 原生依赖在 riscv64 上可能缺少预编译包，需源码编译或替代方案，当前缺少系统化适配与排障指引；
+- CI/发布流程尚未覆盖 RISC-V 构建、冒烟测试与制品分发；
+- 在 RISC-V Linux 上的 Agent 发现路径、服务拉起、健康检查与升级回滚尚未形成可复现验收标准。
+（4）希望改进的部分
+本议题希望完成 Pilot 面向 RISC-V 的端到端适配，重点包括：
+1. **运行时与原生依赖适配**：确保 Node.js 18+ 环境下核心采集链路可在 riscv64 启动；解决 `sqlite3` / `zstd-napi` 等原生模块的构建、加载与降级策略。
+2. **安装与运维链路适配**：扩展 `installer` / 打包脚本的架构识别（`uname -m` / `process.arch`），支持 riscv64 安装、状态查看、重启与回滚。
+3. **验证与持续集成**：补充 RISC-V 环境构建与冒烟测试（至少覆盖安装、服务启动、基础采集/输出），沉淀可复现文档。
+4. **文档与发布说明**：在安装指南与发布说明中明确 RISC-V 支持范围、已知限制与排障方法。
+（5）最终项目实现的愿景
+学生结项后，LoongSuite Pilot 应能在典型 RISC-V Linux（riscv64）环境中完成「一键安装 → 发现/部署采集能力 → 归一化输出 → 服务运维」闭环；相关改动合入主仓，并留下可持续维护的 CI/文档资产，使后续版本可把 RISC-V 作为一等公民架构持续支持。","1. 完成 LoongSuite Pilot 在 Linux riscv64 上的安装与启动适配：安装器可正确识别架构，服务可拉起，`loongsuite-pilot status/info` 等基础运维命令可用。
+2. 解决或明确规避关键原生依赖（至少覆盖 `sqlite3`、`zstd-napi`）在 riscv64 上的构建/加载问题，给出可复现步骤与失败降级策略，并保证核心采集主路径可用。
+3. 提交可复现的 RISC-V 冒烟验证（安装 → 启动 → 至少一条采集/输出链路）与文档更新（中英文安装/限制/排障），相关代码以 PR 形式合入主仓库。
+4. 补充构建/冒烟脚本或 CI 说明，使后续版本可持续验证 riscv64 支持，而不是一次性手工移植。","[{'title': '', 'children': []}, {'title': '1. 熟悉 TypeScript / Node.js（建议 Node.js 18+），能阅读并修改现有 Collector、Installer 与脚本代码。  ', 'children': []}, {'title': '2. 了解 Linux 多架构基础（`uname -m`、`process.arch`），具备在 riscv64 环境（真机/虚拟机/QEMU）完成编译、安装与排障的能力；有原生模块（node-gyp/prebuild）经验更佳。  ', 'children': []}, {'title': '3. 具备基本的 Git/GitHub 协作与测试能力：能提交清晰 PR、补充测试或冒烟脚本，并编写中英文技术文档。', 'children': []}, {'title': '4. 对 AI Coding Agent、可观测性（日志/Trace）或 OpenTelemetry 有兴趣或基础了解者优先。  ', 'children': []}]",,https://github.com/alibaba/loongsuite-pilot,https://summer.ospp.ac.cn/api/getProDetail
+262d70071,优化 QEMU RISC-V User-mode 性能以加速 openRuyi 打包与构建,Optimize QEMU RISC-V User-mode Performance for Faster openRuyi Packaging and Builds,格维开源社区,进阶/Advanced,os/Linux;os/QEMU;os/RISC-V;os/x86,C,0,,3,"（1）相关背景
+openRuyi 的部分打包、rootfs 构建和跨架构软件执行场景需要在 x86-64 Linux 主机上运行 RISC-V 64 位用户态程序。QEMU Linux user-mode 可以直接在宿主系统上执行其他架构的用户态 ELF，并配合 binfmt_misc 等机制透明运行目标架构程序。
+在此类场景中，
+qemu-riscv64
+的执行性能会直接影响软件包安装、scriptlet 执行、rootfs 生成以及其他跨架构构建流程的整体耗时。
+（2）已有工作
+QEMU 已具有成熟的 RISC-V Linux user-mode 支持，可以在 x86-64 Linux 主机上运行 riscv64 用户态程序。openRuyi 可以稳定使用RISC-V Linux user运行riscv64 用户态程序。目前相关功能已经能够满足基本的兼容性和构建需求，具备进一步进行性能分析和优化的基础。
+（3）存在的不足
+在真实 openRuyi 打包和构建场景中，大量 RISC-V 用户态程序需要通过 QEMU 动态翻译执行，QEMU user-mode 带来的指令翻译、运行时状态维护等额外开销会延长整体构建时间。
+QEMU 本身需要同时兼顾大量 guest architecture、host architecture 和使用场景，因此针对
+riscv64 guest -> x86-64 host
+这一具体组合仍存在进一步优化空间。
+（4）希望改进的点
+本项目针对
+riscv64 guest -> x86-64 Linux host
+场景，对 QEMU Linux user-mode 进行性能分析和优化。
+学生需要首先建立可复现的性能基线，通过 profiling 定位主要性能瓶颈，并在保证功能正确性的前提下设计和实现相应优化。
+本项目不限定具体优化方法，也不要求优化方案一开始就泛化到所有 QEMU target 和 host backend。
+（5）最终项目目标
+最终目标是实际缩短 openRuyi 打包和构建过程中由 QEMU RISC-V user-mode 执行产生的时间开销。
+项目开始后将固定 QEMU baseline、测试环境和核心 openRuyi 验收 workload。在相同 x86-64 主机、软件环境和测试配置下，每个测试至少重复运行 5 次，以 wall-clock time 的中位数作为主要性能指标。
+核心 openRuyi 验收场景相对于 baseline 的综合执行时间预计降低
+30% 或以上
+；其他约定测试场景不得出现明显性能回退，并需要通过原有功能及回归测试。
+最终应提交可合并的代码、benchmark/测试脚本以及可复现的性能分析报告。","1. 建立可复现的 qemu-user 性能基线
+2. 完成 riscv64-on-x86-64 性能优化
+3. 核心 openRuyi 场景提速不低于 30%
+4. 其他约定场景性能回退不超过 5%
+5. 通过既有功能与回归测试
+6. 提交补丁、基准脚本和性能报告","[{'title': '', 'children': []}, {'title': '1. 熟悉 C 语言和 Linux 用户态开发', 'children': []}, {'title': '2. 了解 RISC-V ISA 与 ABI', 'children': []}, {'title': '3. 了解 QEMU/TCG 基本工作原理', 'children': []}, {'title': '4. 熟悉 Linux 性能分析工具', 'children': []}, {'title': '5. 具备 Git 和开源协作基础', 'children': []}]","项目主要关注 riscv64 guest -> x86-64 Linux host 的 QEMU Linux user-mode 性能。
+优化方案不要求适用于所有 QEMU target/host 组合，也不以被 QEMU upstream 接收作为项目结项前提，但最终代码需要按照开源之夏要求，以 PR/MR 形式提交并合入项目指定的社区仓库。
+建议学生提前了解：
+QEMU Linux user-mode 基本工作原理；
+QEMU TCG 动态二进制翻译；
+RISC-V ISA、ABI 和函数调用约定；
+Linux perf 等性能分析工具；
+打包openRuyi时 QEMU user-mode 的使用方式。",https://github.com/gevico/qemu,https://summer.ospp.ac.cn/api/getProDetail
+2652a0079,为 Easy-Es 引入一套 AI Harness 自动化PR流水线,,Easy-Es,进阶,datas/Database,Java;Python,1,,4,"1）相关背景
+Easy-Es 是一款基于 Elasticsearch 的国产 ORM 框架，致力于降低开发者使用 ES 的门槛。随着开源社区的发展和 AI 技术的成熟，传统的社区维护模式（依赖核心作者人工处理 Issue、设计功能、编写代码）面临响应速度慢、人力成本高的问题。在 AI 时代，利用大模型（LLM）和自动化工具（Harness）来辅助甚至主导项目的演进，实现“AI 驱动的开源项目自治”，已成为提升社区活力的重要趋势。
+（2）已有的工作
+目前 Easy-Es 社区已经积累了一定的用户群体和 Issue 反馈，社区作者目前采用手动方式在 GitHub/Gitee 上收集需求，并在本地进行架构设计与代码提交。同时，业界已有部分项目开始尝试使用 AI 辅助编程（如 GitHub Copilot），但在“全自动化的需求挖掘到 PR 提交”这一完整链路（Harness）上尚处于探索阶段。
+（3）存在的不足
+需求响应滞后
+：依赖作者人工浏览 Issue 和跟踪 ES 官方动态，效率低下，容易遗漏高价值需求。
+维护压力集中
+：核心作者承担了从需求分析、架构设计到编码测试的全部工作，随着作者精力转移，项目迭代速度可能放缓。
+缺乏自动化流程
+：目前没有一套系统能够自动抓取互联网信息（GitHub/Gitee Issue、ES 官方 Release），结合现有框架功能进行智能选题，并自动完成设计文档与代码实现。
+（4）希望改进的点
+本项目旨在为 Easy-Es 引入一套
+AI Harness 自动化流水线
+，具体改进包括：
+智能感知
+：通过 Skills 自动爬取 GitHub/Gitee 仓库 Issue，并监控 Elasticsearch 官方发展动向。
+自动选题与决策
+：结合当前框架已实现的功能，AI 自动评估并优先筛选高价值需求；支持触发人（Maintainer）从推荐列表中选择，或由用户自主指定功能选题。
+AI 深度挖掘与演进
+：对于选定需求，AI 进行深度挖掘，产出进化方向，并依次自动完成架构设计、详细设计。
+质量把关
+：每个核心阶段（设计、编码、测试）的产出均需经过“自动 Review + 人工审核”双重把关，确保代码质量。
+端到端交付
+：最终自动完成代码实现、单元测试，并生成 Pull Request，实现从“需求”到“代码合并”的半/全自动化流转。
+（5）最终项目实现的目标
+构建一个可运行的
+Easy-Es AI Harness 系统
+，实现：
+自动化闭环
+：打通“信息爬取 -> 需求分析 -> 架构设计 -> 代码生成 -> 自动 PR”的完整链路。
+社区减负
+：使社区作者能够从繁琐的日常维护中逐渐淡出，转而通过配置和审核 AI 的产出，即可保证项目紧跟技术潮流，快速响应社区用户群体的需求。
+可落地的 Demo
+：在开源之夏期间，产出一套可落地的自动化流程，至少实现 1-2 个由 AI 自动挖掘并生成的、高质量的功能模块 PR。","1.开发基于 Skills 的爬虫模块，自动抓取 GitHub/Gitee 的 Issue 及 ES 官方动态
+2. 构建 AI 自动选题与进化方向挖掘机制，支持人工审核及用户自主指定功能
+3. 实现架构与详细设计文档的自动化生成，并接入自动 Review 与人工把关流程
+4. 完成从代码实现、单元测试到自动提交 Pull Request 的端到端闭环能力
+5. 输出系统使用说明文档，并基于真实需求演示生成至少 1 个高质量 PR","[None, {'title': '1. 了解Python 编程，了解 Java 基础，熟悉AI 工程化语言特性,熟练掌握vibe coding', 'children': []}, {'title': '2. 熟悉 LLM 应用开发，熟练 Prompt 工程与 RAG 技术，了解爬虫技术', 'children': []}, {'title': '3. 有 AI 辅助编程或自动化流水线开发相关实践经验更优', 'children': []}]",Easy-Es 作为国内领先的 Elasticsearch ORM 框架，凭借其优雅的 API 设计和极低的上手门槛，已在开源社区积累了广泛的用户基础与良好的口碑，形成了活跃且完善的国内生态圈。项目拥有众多忠实粉丝与大量企业级用户，社区讨论氛围热烈。在 AI 浪潮席卷而来的当下，我们正积极探索“AI 驱动开源”的全新范式，致力于打造智能化社区维护的标杆。诚邀对 AI 工程化与开源文化充满热情的你加入，与我们一同定义下一代开源项目的演进方式，共同构建这一极具挑战性与前瞻性的创新工程！,https://gitee.com/dromara/easy-es,https://summer.ospp.ac.cn/api/getProDetail
+26ec80108,Rust 重构 Graph 工具链,Rewrite the HugeGraph Toolchain in Rust,Apache HugeGraph,进阶/Advanced,datas/Database;cloudnative/Distributed Storage;datas/Graph Database;codelang/Programming Language,Rust;Java,0,,3,"使用 Rust 重写 Client-rs、Loader 和 Tools，基本覆盖现有功能，并以性能提升、可维护性和测试质量为核心目标
+提供更原生的客户端和单二进制 CLI，降低部署与使用成本，建设对 LLM 和容器友好的工具链生态
+AI 辅助重构前需明确行为和边界，并建立充分的测试与文档对照，以可验证的正确性为基础
+项目范围
+- client-rs 基本覆盖现有客户端 API，包括连接、认证、Schema、图操作与 Gremlin
+- loader 基本覆盖现有导入格式与功能，处理批量写入、内存上限、重试与恢复
+- tools 覆盖现有主要命令与功能，针对依赖 Groovy 的功能评估并实现转换或适配方案
+PS: 完成本任务后，可继续参与 HugeGraph 主仓库及存储模块的重构","1. 盘点现有功能、测试和文档，建立逐项对照清单及正确性基线，明确 Groovy 功能的转换或适配方案，并与导师约定验收标准
+2. 对照原有功能和测试，补齐自动化测试，覆盖正常、边界、兼容和失败场景，验证重构前后的行为与结果
+3. 交付 Client-rs、Loader、Tools，基本支持现有功能及典型使用场景
+4. 提供可复现的性能对比与提升报告，记录吞吐、延迟、内存和测试环境，参考业内基线并与导师约定验收指标
+5. 保持清晰的模块边界，完善代码和 CI，对照原有文档逐项更新构建、使用与迁移说明，确保功能、测试和文档相互对应
+6. 总结 Java 到 Rust 的重构方法与实践范式，记录迁移、测试和验证经验，形成可复用的文档与示例","[{'title': '', 'children': []}, {'title': '1. 熟悉 Rust 开发与测试，了解 Java 更佳；有良好的 AI Coding 素养和品味（必要）', 'children': []}, {'title': '2. 擅长使用 AI 工具，习惯阅读/分享技术文章，有良好的自驱力与判断力（必要）', 'children': []}, {'title': '3. 熟悉借助 LLM 进行 Rust 重构的方法，有相关实践经验或可行思路者优先', 'children': []}, {'title': '4. 了解 HTTP API、并发与数据导入，有开源贡献或技术竞赛经验者优先', 'children': []}]","参考 issue：https://github.com/apache/hugegraph-toolchain/issues/748
+通用说明
+- 克制使用 LLM 辅助编写 proposal，对内容的质量把关，清晰表达
+- 提前参与社区的 Mini Tasks/Bug/Doc 优化，熟悉协作流程并建立信任， 中选机会更大
+- 自我介绍邮件可同时抄送 jin@apache.org，防止 📧 丢失
+- 可从 ""Apache HugeGraph"" 公众号加入 OSPP 专属群组交流（可参考 https://github.com/apache/hugegraph/issues/2212）",https://github.com/apache/hugegraph-toolchain;https://github.com/apache/hugegraph-doc,https://summer.ospp.ac.cn/api/getProDetail
+265800015,cgroups-rs 架构重构与 v1.0.0 正式版发布,,Kata Containers,进阶,os/Cgroups;os/Virtualization;os/Linux,Rust,1,,3,"cgroups-rs
+是 Rust 生态中用于操作 Linux Control Groups (cgroups) 的核心库，广泛应用于容器运行时及相关基础设施项目（如 Kata Containers 的
+runtime-rs
+和
+kata-agent
+）。
+然而，当前版本的
+cgroups-rs
+在设计与实现上存在以下核心问题：
+模块耦合严重
+：代码中将底层
+cgroupfs
+的文件系统操作、
+systemd
+D-Bus 交互逻辑以及 OCI Spec 数据结构紧密耦合在一起，缺乏清晰的抽象分层，导致维护成本极高。
+硬编码与特定场景侵入
+：代码中包含针对特定场景（如 Docker-in-Docker / DinD）的硬编码逻辑，破坏了通用库的洁净性。
+遗留 Bug 与技术债
+：社区累积了多个未修复的 issue，缺乏现代化 Rust 库的工程质量与鲁棒性。
+为了提升库的通用性、可维护性和稳定性，本项目旨在对
+cgroups-rs
+进行全面重构，实现
+cgroupfs
+驱动、
+systemd
+驱动与 OCI spec 解耦，修复已知遗留问题，并最终推动
+cgroups-rs
+发布
+v1.0.0
+稳定版本。","1. 架构重构:1.1：完成 cgroupfs 与 systemd 驱动的解耦设计，实现统一、清晰的 Cgroup Trait/接口层。；1.2：解耦 OCI Spec 与内部核心数据结构，清理 Docker-in-Docker (DinD) 等场景下的硬编码逻辑。
+2. 功能与 Issue 修复（可选）:2.1：修复 upstream GitHub 仓库中标记为高优先级的已知 Bug 和技术债（提供单元测试覆盖）。
+3. 单元测试与 CI:3.1：补充并完善单元测试与集成测试，核心模块代码测试覆盖率达到 80% 以上。；3.2：建立 GitHub Actions CI 工作流（集成 Lint、Format、Test）。
+4. 文档与 API 稳定性:4.1：提供完整的 API 英文文档（符合 cargo doc 标准）和使用示例。；4.2：协助完成 cgroups-rs v1.0.0 的 Release 发布准备。","[None, {'title': '1. Rust 语言能力：熟练掌握 Rust 编程，理解 Rust 所有权模型、Trait 抽象、错误处理 (thiserror/anyhow) 以及异步/同步 I/O 设计。', 'children': []}, {'title': '2. Linux 底层知识：熟悉 Linux cgroups (v1 与 v2) 的基本原理、文件系统结构以及与 systemd 的交互机制。', 'children': []}, {'title': '3. 开源工程经验：了解 Git/GitHub 工作流，具备编写干净 Rust 代码、单元测试及 Markdown 文档的能力。', 'children': []}, {'title': '4. 加分项：有容器 runtime（如 runc, crun, kata-containers）或 OCI 规范开发经验者优先。', 'children': []}]",,https://github.com/kata-containers/cgroups-rs,https://summer.ospp.ac.cn/api/getProDetail
+2659a0007,恢复 openRuyi 基础组件的上游测试与构建根适配,Restoring Upstream Tests and Buildroot Compatibility for openRuyi Core Components,openRuyi,基础/Basic,os/RISC-V,C;Lua;Shell,0,,2,目前 openRuyi 的部分基础软件包保留了空的 %check 或历史测试豁免，其中部分阻塞依赖已在仓内具备，部分测试还需要处理构建根、共享库路径或测试运行环境。当前问题会使软件包构建通过，但缺少对上游行为的实际验证。例如，genimage、lua-json、lmdb、libtomcrypt 的测试未被有效执行，部分历史注释已经过时，且测试失败原因、可复现方式和合理跳过范围没有形成统一记录。因此，本项目计划恢复选定软件包的上游测试，补齐测试依赖或构建根适配，确保测试失败会使 RPM 构建失败，并留下可复现的验证记录。最终目标是在不依赖外网、特权容器或宿主系统服务的前提下，恢复至少三个基础组件的有效上游测试，并完成剩余候选的根因分析和维护建议。,"1. 完成四个候选包的测试基线审计
+2. 恢复 genimage 的上游测试
+3. 恢复 lua-json 的上游测试
+4. 恢复 LMDB 或 LibTomCrypt 的实际测试
+5. 提供另一核心包的根因与复现记录
+6. 提供构建日志和测试跳过说明","[{'title': '', 'children': []}, {'title': '1. 了解 Linux RPM 打包与 BuildRequires，熟悉 RPM Spec', 'children': []}, {'title': '2. 能阅读 Makefile 和 Autotools 测试日志', 'children': []}, {'title': '3. 具备基础 C、Lua 与 Shell 调试能力', 'children': []}, {'title': '4. 能使用 Git 提交可独立审阅的 PR', 'children': []}]","1. 前三项为最低结项要求，测试必须实际运行且失败会中止构建。
+2. 不接受空 %check 、|| : 或大范围跳过测试作为完成。
+3. LMDB 与 LibTomCrypt 中任选一项完成有效测试恢复；另一项必须给出可复现的失败日志、根因分析和后续建议。",https://github.com/openRuyi-Project/openRuyi,https://summer.ospp.ac.cn/api/getProDetail
+2659a0088,支持 Cargo Workspace 应用包的依赖分析与 spec 初步生成,Add Dependency Analysis and Preliminary Spec Generation for Cargo Workspace Applications,openRuyi,进阶/Advanced,os/Linux;dev/DevOps,Rust,0,,2,目前 openRuyi 的 Rust 打包工具主要面向单个 crate，能够完成依赖分析、spec 初步生成以及本地依赖检查，但对于 cloud-hypervisor、yazi 等以 Cargo Workspace 组织源码、最终以完整应用形式发布的 Rust 项目，现有流程尚不能直接生成符合预期的软件包。项目计划在保持现有单 crate 的 pkg、localpkg 和 resolve-check 行为兼容的基础上，增加对 Cargo Workspace 应用项目的支持，使工具能够以 GitHub tag、commit、release 源码包或本地 Workspace 为输入，分析实际需要构建的 package、feature 及其依赖关系，将 Workspace 内部 member 和 path dependency 作为源码内部依赖处理而不生成独立的 rust-* 软件包依赖，并根据实际构建目标分析所需的外部 crate，初步生成对应的 BuildRequires: crate(...)；同时生成可供依赖检查使用的 Cargo 依赖描述，使 resolve-check 能够直接判断当前本地 registry 是否满足应用的 Rust 依赖并明确报告缺失项。最终对于 cloud-hypervisor 一类项目，应生成一个面向完整应用的 cloud-hypervisor.spec，而不是分别为 Workspace 中的各个 member 生成 RPM 软件包，并使用完善后的功能完成最新版本 yazi 在 openRuyi 中的实际打包。,"1. 支持 Cargo Workspace 应用的构建目标与依赖分析
+2. 正确区分 Workspace 内部依赖与外部 crate 依赖
+3. 为外部 crate 初步生成 BuildRequires: crate(...)
+4. 为 resolve-check 生成可检查的 Cargo 依赖描述
+5. 保持现有单 crate 命令行为兼容
+6. 代码提交至 TakoPack dev 分支
+7. 使用完成后的工具打包最新版本 yazi 至 openRuyi","[{'title': '', 'children': []}, {'title': '1. 熟悉 Rust 与 Cargo Workspace', 'children': []}, {'title': '2. 熟悉 Cargo 的依赖与 feature 机制', 'children': []}, {'title': '3. 了解 RPM spec 及软件包依赖关系', 'children': []}, {'title': '4. 具备 Rust 命令行工具开发经验', 'children': []}, {'title': '5. 能够阅读并分析现有 Rust 项目源码', 'children': []}]",无,https://github.com/openRuyi-Project/TakoPack,https://summer.ospp.ac.cn/api/getProDetail
+26c520013,vsag 多核高并发检索性能优化,,VSAG,进阶,datas/AI;datas/Database;datas/Embedded Database,C++,1,,3,"背景：
+在多 CPU 核服务器上，向量检索的并发 QPS 往往无法随核心数线性增长。图索引遍历、向量访问、距离计算和结果堆维护均对内存带宽与 CPU 缓存敏感；高并发下共享数据访问会引发内存带宽饱和、缓存争用、false sharing 和跨 NUMA 节点访存，限制检索吞吐。
+任务目标：
+在 vsag 现有框架中建立可复现的多核性能基线，定位高并发检索的扩展性瓶颈，并实现至少一种优化方案。在固定硬件、数据集、索引和检索参数下，目标是在中高并发场景相对基线取得不低于 15% 的 QPS 提升；召回率相对基线变化不超过 1%，P99 延迟不恶化超过 10%。
+主要工作：
+1. 阅读并分析 vsag 检索链路，包括图索引遍历、向量访问、距离计算和结果堆维护。
+2. 搭建多核并发基准测试，测量 1、2、4、8、16、32 并发度下的 QPS、P50/P99 延迟、召回率和扩展效率。
+3. 使用 perf、火焰图或等效工具分析热点函数、缓存未命中、内存带宽占用和线程争用。
+4. 设计并实现优化方案，可包括数据分块改善缓存局部性、内存对齐与 padding 消除 false sharing、线程绑定、NUMA 感知的内存分配或查询路由、批处理或调度优化。
+5. 对比优化前后的扩展曲线和性能数据，分析优化收益、适用条件与局限性。
+周期：
+3 个月，包含调研与基线建立、方案设计与实现、性能评测、文档和报告整理。","1. 在 vsag 仓库提交至少 1 个可评审的代码 PR，完成编译、格式检查及相关单元测试；优化不得引入数据竞争、明显内存泄漏或检索正确性回归。
+2. 提供可复现的基准脚本、测试配置和使用说明，覆盖 3～5 个公开或项目已有数据集；测量 1、2、4、8、16、32 并发下的 QPS、P50/P99 延迟、召回率及扩展曲线。
+3. 在固定环境、数据集和参数下，中高并发场景 QPS 较基线提升不少于 15%；召回率变化不超过 1%。未达目标时需提供瓶颈数据与分析。
+4. 提交性能剖析报告，包含 perf/火焰图等热点、缓存或内存带宽证据；提交实验报告、优化设计说明和使用文档。","[None, {'title': '1. 熟练使用 C++17 ，具备多线程并发编程、调试和性能优化经验。\n2. 熟悉 Linux 开发环境，能够使用 perf、perf stat、火焰图等工具分析 CPU 热点、缓存未命中、内存带宽和锁竞争。\n3. 了解 CPU 缓存层级、缓存一致性、false sharing、内存带宽和 NUMA 等系统基础知识。\n4. 了解向量检索和近似最近邻搜索基础，理解 HNSW 等图索引检索流程者优先。\n5. 能阅读和修改开源 C++ 工程，熟悉 Git、CMake、单元测试及性能基准测试。\n6. 会使用 AI 编程辅助工具即可，不作为核心要求。', 'children': []}]",申请者需具备 Linux 环境下的 C++ 开发与性能分析能力。项目将在 x86_64 多核服务器上完成测试；实际优化目标以可复现的基线测试结果为准。,https://github.com/antgroup/vsag,https://summer.ospp.ac.cn/api/getProDetail
+263b70036,为 OpenCodeReview 实现 ACP 服务端支持,Implementing ACP server support for OpenCodeReview,OpenCodeReview,基础/Basic,datas/AI;dev/Git;web/Code Review,Go,0,,2,"OpenCodeReview（简称 OCR，仓库 alibaba/open-code-review）是阿里巴巴开源的 AI 代码评审命令行工具，采用 Go 语言实现、Apache-2.0 协议，已在阿里巴巴内部服务数万开发者并累计发现数百万个代码缺陷。它的核心是「确定性工程 × Agent」混合架构：文件筛选、文件级上下文隔离、规则匹配、评论定位与反思等关键环节由工程逻辑保证正确性，动态决策与上下文检索交由 Agent 完成，因此在同等模型下具备更高的准确率并显著降低 token 消耗。
+Agent Client Protocol（ACP）是一套用于连接「编辑器/客户端」与「AI Agent」的开放协议，其定位类似 LSP：客户端只需接入一次协议，就能调用任意兼容的 Agent，无需为每个 Agent 单独适配。它面向 AI 编程助手场景提供统一的会话交互能力——用户在客户端里向 Agent 发起对话与任务，Agent 实时回传进度、展示工具调用过程、给出带文件与行号定位的结果并支持中途取消。因此，客户端（如 Paseo、Zed、JetBrains 等）实现一次 ACP 即可即插即用地接入各类 Agent，Agent 只要提供 ACP 服务端即可被所有兼容客户端发现和使用，并天然支持「通用编码 Agent 负责写代码、专用 Agent 负责评审」这类多 Agent 协同工作流。
+对 OCR 而言，提供 ACP 支持正好补上了它当前集成方式的短板。OCR 目前面向每个宿主（Claude Code、Codex、Cursor 等）分别维护一套插件或技能，适配成本随宿主数量增长，行为与文档也难以保持一致；而只要实现一个 ACP 服务端，OCR 便能被 Paseo、Zed、JetBrains 等所有兼容客户端直接复用，把「一个宿主一套集成」收敛为「一次实现、处处可用」。更进一步，这一入口让 OCR 能够以标准协议的形式融入多 Agent 协同：由通用编码 Agent 负责编写代码、由 OCR 作为专用评审 Agent 负责把关，分工清晰。与此同时，评审过程还能借助客户端原生 UI 呈现流式进度、结构化的工具调用与可跳转的行级评论，并支持随时取消，交互体验较纯终端输出有明显提升。
+（2）已有的工作
+OCR 目前提供 CLI（ocr review / ocr scan / ocr session / ocr delegate）、VSCode 扩展、CI/CD 集成（GitHub Actions、GitLab CI 等）、多 LLM 供应商适配。
+面向编码 Agent 的集成通过「一个宿主一套插件/技能」的方式完成：Claude Code、Codex、Cursor、OpenCode 等各自维护 plugin / skill。
+社区在 Issue #674 中提出：在使用 Paseo 等工具时，希望通过 ACP 把 OCR 注册为独立 Provider，以便多 Agent 协同工作。维护者已确认价值并在 PR #679 中把「ACP server adapter」写入 H2 2026 路线图，明确方向是「在与核心评审引擎解耦的前提下，把 OCR 暴露为专用评审 Agent」，但该 PR 只是规划占位，
+尚未包含任何实现
+。
+（3）存在的不足
+集成方式碎片化
+：每新增一个宿主 Agent，就要新写一套插件或技能，适配成本随宿主数量线性增长，行为与文档难以保持一致。
+无法被 ACP 客户端消费
+：Paseo、Zed、JetBrains ACP Agent Registry 等客户端已支持通过 ACP 接入任意 Agent，但 OCR 没有 ACP 服务端，无法被这些客户端发现和调度。
+缺少多 Agent 协同入口
+：在「通用编码 Agent 负责写代码、专用 Agent 负责评审」的协同场景中，OCR 没有标准协议入口，只能靠人工执行命令或宿主定制脚本。
+实现耦合风险
+：若直接在核心引擎内部内嵌协议层，会把协议演进（ACP 仍在快速迭代，已有 v1/v2 草案）的不稳定性引入评审主链路。
+（4）希望改进的点
+本项目采用
+独立进程 + 封装
+ocr
+二进制
+的方案，与路线图中「协议集成与核心评审引擎解耦」的要求一致：
+新增一个独立的 ACP Server 可执行程序，作为 OCR 的 ACP 封装服务，基于 JSON-RPC 2.0 与客户端通信，支持 stdio 与 Streamable HTTP 两种传输方式；
+该进程不侵入 internal/ 核心评审逻辑，而是以子进程方式调用 ocr review / ocr scan / ocr session，解析其结构化（JSON）输出；
+完整支持能力协商、session/cancel 中断、错误与超时处理、stdout / stderr 严格分离（避免污染协议通道）；
+通过 available_commands_update 暴露 /review、/scan 等斜杠命令及参数提示，降低使用门槛。
+（5）最终项目实现的目标
+交付一个可用、有测试、有中英文文档的独立 ACP Server：用户在 Paseo 等 ACP 客户端中配置一条命令即可把 OpenCodeReview 作为「专用代码评审 Agent」接入，在对话中用自然语言或斜杠命令发起评审，实时看到进度与行级评审意见，并可随时取消；成果以 Pull Request 形式合入 alibaba/open-code-review 上游仓库，落地 ROADMAP 中的 ACP 条目并关闭 Issue #674。","1. 独立 ACP Server 可执行程序：以 Go 实现、与核心评审引擎解耦的独立进程（如 cmd/ocr-acp），基于 JSON-RPC 2.0 实现 ACP v1 基础方法 initialize、authenticate（无需鉴权时正确声明空 authMethods）、session/new、session/prompt，完成协议版本与 Agent/Client 能力协商，并同时支持 stdio 与 Streamable HTTP 两种传输方式。
+2. ocr 二进制封装层：以子进程方式调用 ocr review / ocr scan / ocr session，解析其 JSON 结构化输出；负责二进制发现（PATH / 显式路径 / 版本校验）、工作目录与参数拼装、进程生命周期与超时管理、stdout 与 stderr 严格分离（stderr 仅用于日志，绝不污染协议通道）。
+3. 取消、权限与错误处理：正确实现 session/cancel（终止 ocr 子进程并以 cancelled stop reason 结束该轮 prompt）；在需要读写工作区文件时按客户端声明的 fs 能力选择 fs/read_text_file / fs/write_text_file 或本地回退；对参数错误、二进制缺失、模型未配置等场景返回符合规范的 JSON-RPC 错误与可读提示。
+4. 斜杠命令与自然语言入口：通过 available_commands_update 通知向客户端暴露 /review（工作区、分支区间 --from/--to、单 commit）、/scan（全库或指定路径）等命令及输入提示；同时支持从自由文本 prompt 中解析评审意图与范围。
+5. 客户端端到端联调：至少在 Paseo 与另一个 ACP 客户端（如 Zed 或 JetBrains ACP Agent Registry）中完成端到端验证，提交可复现的配置示例、联调步骤与截图/录屏记录。
+6. 测试与工程质量：提供单元测试与协议级测试（使用内存管道 / mock ocr 子进程驱动完整 initialize → session/new → session/prompt → session/cancel 流程），遵循仓库表驱动测试风格，go fmt、go vet、make test 与仓库 CI 全部通过，覆盖率不低于仓库既有要求。
+7. 文档与上游合入：补充中英文使用文档（涵盖 OCR 侧的接入说明，以及在 ACP 生态/客户端注册表等处的相应文档），更新 README.md / README.zh-CN.md 与 ROADMAP.md 相应条目，并以符合 CONTRIBUTING.md 规范的 Pull Request 合入 alibaba/open-code-review（签署 CLA、通过 CI 与社区 Code Review），关联并推动关闭 Issue #674。","[{'title': '', 'children': []}, {'title': '1. 熟悉 Go 语言，具备并发（goroutine、channel、context 取消）与标准库 os/exec、encoding/json、bufio 的实际使用经验，能阅读并遵循仓库既有工程规范与测试风格。', 'children': []}, {'title': '2. 理解 JSON-RPC 2.0 与 ACP v1 规范，包括初始化与能力协商、会话建立（session/new / session/load）、prompt turn 生命周期、session/update 通知类型、取消语义与 stop reason、权限请求与文件系统方法。', 'children': []}, {'title': '3. 掌握进程与 stdio 编程：子进程启动与退出码处理、stdout / stderr 分流、行式流式解析、超时与优雅终止（信号 / 进程组），并理解为何 stdio 协议通道上禁止混入日志输出。', 'children': []}, {'title': '4. 熟悉 Git 与代码评审工作流：理解 diff、merge-base、分支区间与单 commit 评审等概念，了解行级评论定位的基本原理，能在 GitHub 上规范提交 Issue / PR 并响应 Review 意见。', 'children': []}, {'title': '5. 具备良好的英文读写能力（上游仓库以英文协作，文档需中英双语交付），并能撰写清晰的设计文档与使用说明。', 'children': []}, {'title': '6. 加分项：有 MCP、ACP、LSP 等协议适配经验，或开发过 IDE / 编辑器插件；了解 LLM Agent 的工具调用与流式输出机制；有开源项目贡献经历。', 'children': []}]","需求与规划来源：Issue #674（社区提出希望通过 ACP 把 OCR 注册为独立 Provider 以支持多 Agent 协同）、PR #679（维护者把「ACP server adapter」写入 ROADMAP.md 的 H2 2026 计划，明确要求协议集成与核心评审引擎解耦，且该 PR 未包含实现）。
+实现路线已与导师方向对齐：独立 ACP Server 进程封装 ocr 二进制，通过子进程调用而非内嵌方式提供能力，因此不需要改动 internal/ 下的评审主链路，风险可控、易于评审与回滚。
+ACP 协议本身仍在演进（v1 稳定、v2 草案中），实现需以 v1 baseline 为准并做好版本协商与降级；协议解析可复用社区 Go SDK（如 coder/acp-go-sdk、ironpark/acp-go）或按 schema 自行实现，具体选型在方案设计阶段与导师确认。
+参与者需签署阿里巴巴开源 CLA，遵循仓库 CONTRIBUTING.md、AGENTS.md 的工程规范（go fmt、go vet、make test），并通过社区 Code Review 后合入。
+学生无需承担 LLM 费用即可完成大部分开发与联调：ocr delegate 模式与 mock 子进程可用于协议层测试；端到端联调所需模型额度请与导师协调。
+本项目属于工程适配类任务，不涉及模型训练，也不改动评审算法，适合作为基础难度、2 个月周期的项目。",https://github.com/alibaba/open-code-review,https://summer.ospp.ac.cn/api/getProDetail
+26f420021,基于Agent实现自然语言驱动的数据看板生成与发布,,DB-GPT,基础,datas/AI;datas/LLM,HTML;JavaScript;Typescript;Python,1,,2,"DB-GPT 已具备自然语言问答、SQL 生成、Python 分析和图表生成能力，但目前生成的分析结果尚未形成统一的 Dashboard 结构，缺少从分析目标理解、指标与维度规划、筛选器设计、组件查询绑定到看板保存、编辑、刷新和发布的完整能力。
+本项目计划设计统一的 Dashboard schema，用于描述看板标题、说明、全局筛选器、指标卡、图表、明细表、页面布局和数据查询绑定关系。在此基础上，系统需要根据用户的自然语言需求识别业务主题、核心指标、分析维度和筛选条件，自动选择适合的图表类型并生成看板组件；为每个组件生成并保存 SQL，使用户能够刷新数据以及查看、调试组件查询；同时提供看板预览、组件增删改、图表类型切换、筛选器配置、布局调整、保存、发布和分享等能力。
+最终应实现从“自然语言描述分析目标”到“生成可持续使用的数据看板”的完整流程，形成 Dashboard schema、自然语言看板规划、组件生成、数据查询绑定、看板编辑与发布等通用能力","1. 基于当前的数据助理设计并实现 Dashboard schema完整的模块代码以及设计方案文档
+2. 完成看板编辑发布及两个演示案例以及对应的文档或者宣传视频demo","[None, {'title': '1. 熟悉 React、JS/TS、Next.js 前端技术栈，后端需要熟悉Python', 'children': []}, {'title': '2. 掌握 SQL，熟悉数据可视化技术', 'children': []}, {'title': '3. 了解 LLM 应用开发，有 BI 经验更优', 'children': []}]",本项目中的“发布”主要指看板的保存、可访问预览和分享，不要求实现完整的企业级多租户、权限、脱敏或审计体系。项目应重点保证 Dashboard schema、自然语言规划、组件查询绑定、编辑和刷新链路完整，避免将课题简化为单一图表生成或前端页面展示。,https://github.com/eosphoros-ai/DB-GPT,https://summer.ospp.ac.cn/api/getProDetail
+2659a0100,实现源码包上游测试的安装与按需执行,Enabling Installation and On-Demand Execution of Upstream Tests,openRuyi,基础/Basic,os/Linux;os/RISC-V;os/Fedora;os/GNU;os/Compiler,Shell,0,,2,"目前 openRuyi 中有大量源码包在构建时未启用上游提供的测试用例安装能力，导致无法在已安装系统上直接运行测试来验证功能正确性、缺乏标准化的包级测试手段。
+以 systemd 为例，其 meson_options.txt 提供 install-tests 选项（-Dinstall-tests=true），启用后可将测试二进制及数据安装到 /usr/lib/systemd/tests/。然而当前各包 spec 既未启用这些编译选项、也未将测试文件拆分到 -test 子包，造成无法开展包级测试。
+为此，希望从以下几方面改进：识别所有支持测试安装选项的源码包并产出候选清单；在 spec 中启用测试安装编译选项，新增 -test 子包来拆分测试文件；为每个 -test 子包提供测试运行脚本和测试结果示例；并最终编写统一的打包规范文档，形成可复用的包级测试标准。","1. 全源扫描候选清单（识别支持测试安装选项的源码包）
+2. spec 更新 PR（启用测试安装选项 + 新增 -test 子包）
+3. 每个 -test 子包的测试运行脚本
+4. 每个 -test 子包的测试结果示例
+5. 统一测试入口/运行器
+6. 打包规范文档","[{'title': '', 'children': []}, {'title': '1. 了解 Linux RPM 打包与 BuildRequires', 'children': []}, {'title': '2. 能阅读 Makefile 和 Autotools 测试日志', 'children': []}, {'title': '3. 能使用 Git 提交可独立审阅的 PR', 'children': []}]",,https://github.com/openRuyi-Project/openRuyi,https://summer.ospp.ac.cn/api/getProDetail
+26c280002,Jeandle Code Buffer 的精确分配机制,Precise Code Buffer Allocation for Jeandle,Jeandle,进阶/Advanced,os/LLVM;os/Compiler,C++,0,,3,"1. 背景
+Jeandle 是基于 LLVM 的 Java JIT 编译器，其编译产出是一份完整的、已发射的目标文件（ELF object），随后在 JVM 侧通过 JeandleCompiledCode::finalize 将其解析并装配进 Code Cache （JVM 中用于管理 JIT 编译代码的内存） 中。
+当前 JeandleCompiledCode::finalize 在分配 Code Buffer （容纳解析完成的 JIT 代码） 时采用经验估算的固定大小分配。而Jeandle 编译产出的代码大小变化范围很大，现有策略带来两个问题：
+内存浪费：对小方法，“宁大勿小”的估算显著高估，浪费 Code Cache 内存。
+编译被扩容拖慢：当实际产出超过预分配额度时，会触发 CodeBuffer::expand。expand 执行的是“按 100% 倍率（最低 4K）重新申请新 Code Buffer → 内容拷贝 → 修正 relocation”的昂贵操作，且会在 finalize 过程中被多次触发，显著拖慢编译速度。
+综上，Jeandle 当前“固定估算分配 + 惰性多轮扩容”的策略与 “已具备精确度量条件” 的现实存在落差，需要一套面向编译产物的精确预分配机制。
+2. 目标
+设计并实现一个在
+JeandleCompiledCode::finalize
+分配 Code Buffer 时的大小估算机制，将容纳 Jeandle 编译产出代码所需的 Code Buffer 大小精确求出，帮助 Code Buffer 一次性分配到位。具体目标：
+精确度量 Jeandle 编译产物的各个段大小：遍历 ELF 段表，精确累加最终被保留到 Code Buffer 中的各个段的 sh_size 及其对齐 padding。
+根据上一步 Jeandle 编译产物中的各个段大小计算 Code Buffer 所需的容量大小。
+一次性分配：根据计算出的 Code Buffer 大小对其进行一次性精准内存分配。
+正确性与性能验证：
+通过现有测试，保证功能正确性无回退；
+量化收益：统计 finalize 阶段的 CodeBuffer::expand() 触发次数（目标：常规路径降为 0）、Code Buffer 实际占用 vs. 预分配的内存浪费率、以及单方法 finalize 耗时，给出前后对比数据。",1. 设计并实现一个在 JeandleCompiledCode::finalize 分配 Code Buffer 时的大小估算机制，将容纳 Jeandle 编译产出代码所需的 Code Buffer 大小精确求出，帮助 Code Buffer 一次性分配到位。:1.1. 精确度量 Jeandle 编译产物的各个段大小：遍历 ELF 段表，精确累加最终被保留到 Code Buffer 中的各个段的 sh_size 及其对齐 padding。；1.2. 根据上一步 Jeandle 编译产物中的各个段大小计算 Code Buffer 所需的容量大小。；1.3. 一次性分配：根据计算出的 Code Buffer 大小对其进行一次性精准内存分配。；1.4. 正确性与性能验证： 通过现有测试，保证功能正确性无回退； 量化收益：统计 finalize 阶段的 CodeBuffer::expand() 触发次数（目标：常规路径降为 0）、Code Buffer 实际占用 vs. 预分配的内存浪费率、以及单方法 finalize 耗时，给出前后对比数据。,"[{'title': '', 'children': []}, {'title': '1. 了解代码链接的基本原理', 'children': []}, {'title': '2. 熟悉 C++ 编程', 'children': []}]",,https://github.com/jeandle/jeandle-jdk,https://summer.ospp.ac.cn/api/getProDetail
+268860053,跨平台 deepin-ports 镜像下载、组装和写入工具,,deepin,进阶,os/Linux;os/RISC-V,Shell,1,,4,"相关背景
+deepin-ports SIG 是 deepin 社区负责将 deepin 操作系统移植与适配到更多硬件架构（如 ARM64、RISC-V、LoongArch 等）和异构设备（如各种 SoC 开发板、SBC 及特定终端设备）的兴趣小组。
+针对不同硬件平台的启动流程，deepin-ports 会提供 ISO、完整磁盘镜像、分区镜像等多种镜像格式。用户在拿到镜像后，往往需要手动进行刷写操作。由于不同设备的启动流程不同，部分设备需要刷入特定的 Bootloader，部分分区镜像需要设置偏移量并创建分区表，而写入镜像时还需要
+dd
+、
+fastboot
+等工具，操作门槛较高且容易误操作。
+已有的工作
+过去两年，deepin-ports SIG 发布了针对多款 RISC-V 和 ARM 开发板的 deepin 23 / deepin 25 系统镜像。deepin-ports SIG 也为各 SoC 或开发板编写并维护了对应的安装指南。
+存在的不足
+镜像下载入口较分散，用户需要分别寻找并下载对应设备的系统镜像和厂商特定的 Bootloader/固件，缺乏统一的下载入口。
+用户的宿主机操作系统及架构各异（各类 Linux 发行版乃至 Windows/macOS，ARM/LoongArch/RISC-V），而现有的安装指南大多默认用户运行 Linux 环境。
+手动创建分区表、对齐扇区、写入 Bootloader 以及设置分区的偏移量等操作对于普通用户过于复杂。
+希望改进的点
+修改已有镜像发布和索引流程，实现统一的资源下载，即从 deepin-ports 仓库动态拉取设备列表，自动匹配并下载硬件所需的 Bootloader 与系统镜像。
+能够自动依据设备配置，处理偏移量填充、分区表生成、镜像拼接，并写入目标存储。
+提供清晰的交互界面，支持自动识别并过滤宿主机硬盘，提供清晰的擦写提示，保障跨平台的体验一致性。
+最终项目实现的目标
+核心目标
+实现一个桌面工具，提供友好直观的 UI 界面，支持多个架构和平台。
+该工具能够联网获取 deepin-ports 的设备与镜像清单，支持搜索并下载对应的 Bootloader 和系统镜像文件，支持断点续传与完整性校验。
+该工具能够根据设备配置，完成镜像解压、根据配置创建分区表并组合各个分区，最终生成可写入的完整镜像。
+实现跨平台的存储介质（如 SD 卡、U 盘、NVMe 固态硬盘等）写入。
+可选 / 进阶目标
+提供独立的 CLI 版本，便于自动化构建流程或高级用户直接使用。
+集成 fastboot 支持，可通过预定义配置，按顺序执行 fastboot 命令将镜像写入设备。
+探索利用 WebAssembly + WebUSB 的方案，实现使用 Chromium 系列浏览器即可无需单独下载工具完成部分目标。","1. 软件产出：:1.1：源码需完全开源，规范提交至 GitHub 指定仓库，具备清晰的结构及规范的提交历史。；1.2：跨平台可执行程序。；1.3：开发者文档，说明如何为新的设备编写和维护对应的配置文件。
+2. 测试与验收标准：:2.1：工具能够成功从 deepin-ports 在线仓库拉取指定设备清单并解析镜像元数据。；2.2：工具提供完整的断点续传、文件损坏（校验失败）后的自动重试与纠错功能。；2.3：针对至少 2~3 款 deepin-ports 支持的真实开发板，能够自动拉取固件与镜像，成功在本地合成分区并无误写入目标介质。；2.4：设备能够正常引导启动并进入 deepin 系统环境。；2.5：具备一定的安全机制，代码逻辑清晰，通过代码审查，具备良好的可维护性。","[None, {'title': '1. 掌握 C/C++/Rust/Go/… 等任意一种系统级语言', 'children': ['1.1：掌握对应语言的 跨平台编译与构建工具']}, {'title': '2. 技术栈', 'children': ['2.1：熟悉任意一种跨平台 GUI 框架。', '2.2：熟悉 硬盘分区的原理（GPT/MBR）。', '2.3：了解 HTTP 协议、文件断点续传、校验算法及 JSON/YAML 解析等内容。']}]",,https://github.com/deepin-community/sig-deepin-ports,https://summer.ospp.ac.cn/api/getProDetail

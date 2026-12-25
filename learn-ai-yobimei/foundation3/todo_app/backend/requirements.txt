@@ -1,0 +1,10 @@
+# ==================== 启动命令 ====================
+# 在 backend 目录下执行：
+#   uvicorn main:app --reload --port 8000
+# 接口文档：http://localhost:8000/docs
+# ==================================================
+
+fastapi
+uvicorn
+sqlalchemy
+pydantic

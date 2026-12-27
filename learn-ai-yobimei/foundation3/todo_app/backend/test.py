@@ -15,7 +15,7 @@ def test_create_todo():
 
     data = response.json()
     assert data["code"] == 0
-    assert data["message"] == "创建成功"
+    assert data["msg"] == "创建成功"
     assert data["data"]["title"] == payload["title"]
 
     todo_id = data["data"]["id"]
@@ -75,15 +75,22 @@ def test_get_todo_by_id(todo_id):
     print(f"根据 ID 查询成功，ID：{todo_id}")
 
 
-def test_toggle_todo(todo_id):
-    response = requests.patch(f"{BASE_URL}/api/todos/{todo_id}/toggle")
-
+def test_mark_complete(todo_id):
+    response = requests.patch(f"{BASE_URL}/api/todos/{todo_id}/complete")
     assert response.status_code == 200, response.text
     data = response.json()
     assert data["code"] == 0
-    assert "completed" in data["data"]
+    assert data["data"]["completed"] is True
+    print(f"标记完成成功")
 
-    print(f"状态切换成功，completed：{data['data']['completed']}")
+
+def test_mark_pending(todo_id):
+    response = requests.patch(f"{BASE_URL}/api/todos/{todo_id}/pending")
+    assert response.status_code == 200, response.text
+    data = response.json()
+    assert data["code"] == 0
+    assert data["data"]["completed"] is False
+    print(f"标记未完成成功")
 
 
 def test_delete_todo(todo_id):
@@ -98,7 +105,6 @@ def test_delete_todo(todo_id):
 
 def test_deleted_todo_not_found(todo_id):
     response = requests.get(f"{BASE_URL}/api/todos/{todo_id}")
-
     assert response.status_code == 404 or response.json().get("code") != 0
     print("删除后查询不到，符合预期")
 
@@ -111,7 +117,8 @@ if __name__ == "__main__":
     test_search_by_keyword("自动化测试")
     test_filter_by_status()
     test_get_todo_by_id(todo_id)
-    test_toggle_todo(todo_id)
+    test_mark_complete(todo_id)
+    test_mark_pending(todo_id)
     test_delete_todo(todo_id)
     test_deleted_todo_not_found(todo_id)
 

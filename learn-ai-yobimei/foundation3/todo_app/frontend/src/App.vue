@@ -44,9 +44,10 @@
           <span v-for="tag in todo.tags" :key="tag" class="tag">{{ tag }}</span>
         </div>
         <div class="actions">
-          <button @click="toggle(todo.id)">
-            {{ todo.completed ? '标记未完成' : '完成' }}
-          </button>
+          <button @click="toggle(todo)">
+  {{ todo.completed ? '标记未完成' : '完成' }}
+</button>
+
           <button class="delete" @click="remove(todo.id)">删除</button>
         </div>
       </li>
@@ -126,15 +127,16 @@ async function addTodo() {
   }
 }
 
-async function toggle(id) {
+async function toggle(todo) {
   try {
-    await toggleTodo(id)
+    await toggleTodo(todo.id, todo.completed)
     await loadTodos()
   } catch (e) {
     console.error(e)
     alert('状态切换失败')
   }
 }
+
 
 async function remove(id) {
   if (!confirm('确定删除这条待办吗？')) return
